@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NovaPods – Wireless Earbuds</title>
+  <style>
+    :root{--bg:#0b0e14;--fg:#f5f7ff;--muted:#a7adbd;--primary:#00d1b2;--panel:#121621;--line:#1e2432}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:var(--bg);color:var(--fg)}
+    .wrap{max-width:1080px;margin:auto;padding:20px}
+    nav{position:sticky;top:0;z-index:20;background:rgba(11,14,20,.75);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+    .navrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;gap:10px;align-items:center}
+    .brand .dot{width:14px;height:14px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 6px rgba(0,209,178,.15)}
+    .cta{display:flex;gap:10px;align-items:center}
+    .btn{border:1px solid var(--line);background:var(--panel);padding:10px 14px;border-radius:12px;color:var(--fg);cursor:pointer}
+    .btn.primary{border-color:transparent;background:linear-gradient(135deg,#00d1b2,#20e3b2);color:#031b17;font-weight:700}
+    .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center;margin:20px 0}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+    h1{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0}
+    .price{font-size:clamp(22px,3vw,28px);color:var(--primary)}
+    .rating{color:#ffd166}
+
+    /* Tabs */
+    .tabs{display:flex;gap:8px;margin-top:14px}
+    .tab{flex:1;text-align:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:#0e1320;color:var(--muted);cursor:pointer}
+    .tab[aria-selected="true"]{color:#031b17;background:linear-gradient(135deg,#00d1b2,#20e3b2);border-color:transparent;font-weight:700}
+    .tabpanels{margin-top:12px}
+
+    .sticky-cta{position:fixed;right:18px;bottom:18px;display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:10px 12px;border-radius:999px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+    .count{min-width:24px;min-height:24px;border-radius:999px;display:grid;place-items:center;background:var(--primary);color:#031b17;font-weight:800}
+    .product{aspect-ratio:1/1;border-radius:16px;background:radial-gradient(120px 120px at 70% 30%,#20e3b2 0%,transparent 60%), #0c0f17;display:grid;place-items:center}
+    .product span{font-size:80px;opacity:.9}
+
+    @media (max-width:840px){.hero{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="wrap navrow">
+      <div class="brand"><div class="dot"></div><strong>NovaPods</strong></div>
+      <div class="cta">
+        <button class="btn" id="cartBtn">Cart <span id="cartCount" class="count" aria-live="polite">0</span></button>
+        <button class="btn primary" id="buyBtn">Buy Now</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section class="hero">
+      <article class="card">
+        <h1>Immersive sound. Pocket sized.</h1>
+        <p class="price">₹4,999 <small class="muted">(incl. taxes)</small></p>
+        <p class="rating" aria-label="Rating 4.7 out of 5">★★★★★ 4.7</p>
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" aria-selected="true" data-tab="specs">Specs</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="reviews">Reviews</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="faq">FAQ</button>
+        </div>
+        <div class="tabpanels">
+          <div class="panel" id="specs">
+            <ul>
+              <li>Bluetooth 5.3, AAC / SBC</li>
+              <li>Active Noise Cancellation up to 38 dB</li>
+              <li>IPX5 splash resistance</li>
+              <li>Battery: 8h buds + 24h case</li>
+            </ul>
+          </div>
+          <div class="panel" id="reviews" hidden>
+            <p>“Crisp highs and punchy bass. Great for the price.” — <em>TechBites</em></p>
+          </div>
+          <div class="panel" id="faq" hidden>
+            <p><strong>Q:</strong> Do they support fast charging? <br/> <strong>A:</strong> Yes, 10 min = 2 hours playback.</p>
+          </div>
+        </div>
+      </article>
+      <aside class="product card" aria-label="Product image">
+        <span>🎧</span>
+      </aside>
+    </section>
+  </main>
+
+  <div class="sticky-cta" role="complementary">
+    <button class="btn" id="minus">−</button>
+    <div>Items</div>
+    <div id="count" class="count">0</div>
+    <button class="btn primary" id="plus">＋</button>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab');
+    const panels = {
+      specs: document.getElementById('specs'),
+      reviews: document.getElementById('reviews'),
+      faq: document.getElementById('faq')
+    };
+    tabs.forEach(t=>t.addEventListener('click',()=>{
+      tabs.forEach(x=>x.setAttribute('aria-selected','false'));
+      t.setAttribute('aria-selected','true');
+      Object.values(panels).forEach(p=>p.hidden=true);
+      panels[t.dataset.tab].hidden=false;
+    }));
+
+    let count=0; 
+    const countEl=document.getElementById('count');
+    document.getElementById('plus').onclick=()=>{count++;sync()}
+    document.getElementById('minus').onclick=()=>{count=Math.max(0,count-1);sync()}
+    function sync(){countEl.textContent=count;document.getElementById('cartCount').textContent=count}
+
+    document.getElementById('buyBtn').addEventListener('click',()=>{
+      alert(`Proceeding to checkout with ${count} item(s).`)
+    });
+  </script>
+</body>
+</html>
